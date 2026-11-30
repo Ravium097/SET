@@ -1,4 +1,5 @@
 import { db, type Settings } from '../data';
+import { isNativeApp } from './platform';
 export type AppTheme = NonNullable<Settings['theme']>;
 export const themeBackgrounds = {swiss:'#F5F5F7',midnight:'#101113',stone:'#f3f0e9',forest:'#eef3ed',glass:'#f5f5f7'} as const;
 export type ResolvedTheme = keyof typeof themeBackgrounds;
@@ -22,9 +23,15 @@ export function syncTheme(choice:AppTheme,dark:boolean):{resolved:ResolvedTheme;
   if(!meta){meta=document.createElement('meta');meta.name=name;document.head.append(meta);}
   meta.content=content;
  }
+ if(isNativeApp()) {
+  void import('@capacitor/status-bar').then(({StatusBar,Style}) =>
+   StatusBar.setStyle({style:document.documentElement.dataset.theme==='midnight'?Style.Dark:Style.Light})
+  ).catch(() => {});
+ }
  return {resolved,persisted};
 }
 export function isIOSStandalone():boolean {
+ if(isNativeApp())return false;
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  return ios&&((navigator as Navigator & {standalone?:boolean}).standalone===true||window.matchMedia('(display-mode: standalone)').matches);
 }

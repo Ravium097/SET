@@ -1,4 +1,6 @@
 import { finishWorkout } from "./services/finishWorkout";
+import { isNativeApp } from "./services/platform";
+import { saveBackupFile } from "./services/backupFile";
 import { saveWorkoutEdit } from "./services/workoutEdits";
 import { restoreThemeView } from "./services/themeSync";
 import { formatDay } from "./i18n/runtime";
@@ -531,13 +533,9 @@ function Settings() {
       <article>
         <h2>{tr("Daten & Backup")}</h2>
         <button className="primary" onClick={async () => {
-            const blob = new Blob([JSON.stringify(await exportData(), null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `BASE-backup-${day()}.json`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            try {
+                await saveBackupFile(await exportData(), `BASE-backup-${day()}.json`);
+            } catch (err) { error(err); }
         }}>{tr("JSON-Backup exportieren")}</button>
         <label className="button">{tr("JSON-Backup importieren")}<input type="file" accept="application/json,.json" onChange={async (e) => {
             try {
@@ -573,7 +571,7 @@ function Settings() {
             }
         }}>{tr("Alle Daten l\u00F6schen")}</button>
       </article>
-      <p>{tr("BASE. \u00B7 Minimal Performance")}<br />{tr("Auf dem iPhone: Safari \u2192 Teilen \u2192 Zum Home-Bildschirm.")}</p>
+      <p>{tr("BASE. \u00B7 Minimal Performance")}{!isNativeApp() && <><br />{tr("Auf dem iPhone: Safari \u2192 Teilen \u2192 Zum Home-Bildschirm.")}</>}</p>
     </>);
 }
 init()

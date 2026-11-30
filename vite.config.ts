@@ -2,12 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-export default defineConfig({
-  build: { target: "safari15" },
+export default defineConfig(({ mode }) => ({
+  build: { target: "safari15", outDir: mode === "native" ? "dist-native" : "dist" },
   plugins: [
     react(),
     tailwind(),
-    VitePWA({
+    mode !== "native" && VitePWA({
       registerType: "prompt",
       injectRegister: false,
       manifest: {
@@ -36,4 +36,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

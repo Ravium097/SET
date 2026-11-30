@@ -1,5 +1,7 @@
 # BASE.
 
+iOS-Entwicklung auf dem separaten Branch `ios-native`: [Mac-, Xcode- und iPhone-Anleitung](docs/IOS-NATIVE.md).
+
 Workout-Tracker: Plan. Train. Track. Progress.
 
 Aktueller Bereinigungsstand und Datenerhalt: [Back to Minimal Performance](docs/BASE-MINIMAL-PERFORMANCE.md). Tagebuch, Wassertracker, Scanner, Screenshot-Übernahme und Kamera-Push-up-Zähler sind entfernt; historische Ernährungsdaten bleiben im JSON-Backup erhalten.

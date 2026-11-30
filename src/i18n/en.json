@@ -645,5 +645,6 @@
   "Untere Position erkannt · jetzt nach oben.": "Lower position detected · now move up.",
   "Kopfposition verändert · zur kalibrierten Ausrichtung zurückkehren.": "Head position changed · return to the calibrated alignment.",
   "Keine gespeicherten Angaben": "No saved information",
-  "Alle Trainingsdaten, Übungen und Einstellungen unwiderruflich löschen? Archivierte Ernährungsdaten bleiben erhalten.": "Permanently delete all workouts, exercises and settings? Archived nutrition data will be kept."
+  "Alle Trainingsdaten, Übungen und Einstellungen unwiderruflich löschen? Archivierte Ernährungsdaten bleiben erhalten.": "Permanently delete all workouts, exercises and settings? Archived nutrition data will be kept.",
+  "iOS-App · Updates werden über Xcode installiert.": "iOS app · Updates are installed through Xcode."
 }

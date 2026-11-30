@@ -11,9 +11,18 @@
     "test": "vitest run",
     "test:pwa": "npm run build && node scripts/check-pwa-update.cjs",
     "test:ui": "npm run build && node scripts/check-ui.cjs",
-    "test:i18n": "node scripts/check-i18n.mjs"
+    "test:i18n": "node scripts/check-i18n.mjs",
+    "build:native": "tsc --noEmit && vite build --mode native",
+    "ios:sync": "npm run build:native && cap sync ios",
+    "ios:open": "cap open ios",
+    "ios:run": "npm run ios:sync && cap run ios"
   },
   "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/status-bar": "8.0.4",
     "date-fns": "^4.0.0",
     "dexie": "^4.0.0",
     "dexie-react-hooks": "^1.1.7",
@@ -25,6 +34,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@tailwindcss/vite": "^4.0.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.0.0",

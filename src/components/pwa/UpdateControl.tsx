@@ -1,4 +1,5 @@
 import { db } from "../../data";
+import { isNativeApp } from "../../services/platform";
 import { hasUnsavedThemeRisk, saveReloadView } from "../../services/themeSync";
 import { tr } from "../../i18n/runtime";
 import { useEffect, useState } from "react";
@@ -17,7 +18,7 @@ export function UpdateControl({ compact = false }: {
 }) {
     const [ready, setReady] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
     useEffect(() => {
-        if (!("serviceWorker" in navigator) || import.meta.env.DEV)
+        if (isNativeApp() || !("serviceWorker" in navigator) || import.meta.env.DEV)
             return;
         let disposed = false;
         let reg: ServiceWorkerRegistration | undefined;
@@ -69,6 +70,7 @@ export function UpdateControl({ compact = false }: {
         };
     }, []);
     async function check() {
+        if (isNativeApp()) return;
         if (!navigator.onLine) {
             setMessage("Offline. Deine gespeicherten Trainings bleiben verfügbar.");
             return;
@@ -98,6 +100,7 @@ export function UpdateControl({ compact = false }: {
         }
     }
     async function reload() {
+        if (isNativeApp()) return;
         if (!confirm(tr("BASE. neu laden? Beende zuerst deine aktuelle Eingabe und warte auf \u201EGespeichert\u201C. Gespeicherte Trainings bleiben erhalten.")))
             return;
         if(await db.workouts.where('status').equals('active').count()){
@@ -118,6 +121,11 @@ export function UpdateControl({ compact = false }: {
         }
         else {saveReloadView();location.reload();}
     }
+    if (isNativeApp())
+        return compact ? null : (<section className="update-control" aria-label={tr("App-Version und Updates")}>
+          <p className="technical-label">{tr("BASE. / ")}{tr(RELEASE)}</p>
+          <p>{tr("iOS-App · Updates werden über Xcode installiert.")}</p>
+        </section>);
     if (compact && !ready)
         return null;
     return (<section className="update-control" aria-label={tr("App-Version und Updates")}>
