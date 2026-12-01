@@ -1,6 +1,6 @@
 {
   "name": "set-workout",
-  "version": "3.1.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,11 +15,13 @@
     "build:native": "tsc --noEmit && vite build --mode native",
     "ios:sync": "npm run build:native && cap sync ios",
     "ios:open": "cap open ios",
-    "ios:run": "npm run ios:sync && cap run ios"
+    "ios:run": "npm run ios:sync && cap run ios",
+    "test:performance": "node scripts/check-performance.cjs"
   },
   "dependencies": {
     "@capacitor/core": "8.6.3",
     "@capacitor/filesystem": "8.1.6",
+    "@capacitor/haptics": "8.0.2",
     "@capacitor/ios": "8.6.3",
     "@capacitor/share": "8.0.3",
     "@capacitor/status-bar": "8.0.4",

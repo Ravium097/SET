@@ -40,6 +40,8 @@ beforeEach(() => {
     value: true,
   });
   vi.clearAllMocks();
+  HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  HTMLDialogElement.prototype.close=function(){this.open=false;};
 });
 afterEach(() => {
   cleanup();
@@ -66,9 +68,9 @@ it("offers an explicit reload on controller change, without automatically reload
     sw.dispatchEvent(new Event("controllerchange"));
   });
   expect(await screen.findByText("Update öffnen")).toBeTruthy();
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   fireEvent.click(screen.getByText("Update öffnen"));
-  expect(confirm).toHaveBeenCalled();
+  expect(screen.getByRole('dialog').textContent).toContain('BASE. neu laden?');
+  fireEvent.click(screen.getByRole('button',{name:'Abbrechen'}));
   expect(sw).toBeTruthy();
   expect(screen.getByText("Update öffnen")).toBeTruthy();
 });

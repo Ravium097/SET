@@ -14,6 +14,7 @@ import { defaultLayout, reorder, nextScheduled, scheduledDay, weekSchedule, dayK
 import { WeeklyPlanner } from './WeeklyPlanner';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { startWorkout } from '../services/carryForward';
+import { haptic } from "../services/haptics";
 const dateKey = (d: Date) => format(d, "yyyy-MM-dd");
 const number = (n: number) => n.toLocaleString(getLocale(), { maximumFractionDigits: 1 });
 type WidgetId = typeof widgetKinds[number];
@@ -59,11 +60,10 @@ export function Dashboard() {
       const scroll=()=>{const move=moving.current,main=document.querySelector('main');if(!move?.started||!main)return;const bounds=main.getBoundingClientRect(),edge=60;const delta=move.y<bounds.top+edge?-10:move.y>bounds.bottom-edge?10:0;if(delta)main.scrollTop+=delta;frame=requestAnimationFrame(scroll);};
       frame=requestAnimationFrame(scroll);return()=>cancelAnimationFrame(frame);
     },[drag]);
+    const pressOrigin = useRef({x:0,y:0});
     const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const notes = useLiveQuery(() => db.dayNotes.get('training-notes'));
     const [customizing, C] = useState(false), [message, M] = useState("");
-    useEffect(() => { if (customizing)
-        document.getElementById("dashboard-widget-options")?.scrollIntoView?.({ block: "start", behavior: "smooth" }); }, [customizing]);
     const [now, Now] = useState(() => new Date());
     useEffect(() => { const refresh = () => Now(new Date()); const timer = setInterval(refresh, 30000); document.addEventListener('visibilitychange', refresh); return () => { clearInterval(timer); clearTimeout(press.current); document.removeEventListener('visibilitychange', refresh); }; }, []);
     const currentDay=dateKey(now);
@@ -77,7 +77,7 @@ export function Dashboard() {
         return;
     } try {
         await db.settings.update('settings', { dashboardLayout: next, dashboardWidgets: next.filter(w => !w.hidden && dashboardWidgetIds.includes(w.kind as typeof dashboardWidgetIds[number])).map(w => w.kind as typeof dashboardWidgetIds[number]).filter((v, i, a) => a.indexOf(v) === i) });
-        M('');
+        M(''); void haptic('selection');
     }
     catch {
         M('Dashboard konnte nicht gespeichert werden.');
@@ -137,7 +137,7 @@ export function Dashboard() {
         nutrition: null,
     };
     return <div className="widget-dashboard"><div className="dashboard-heading"><div><p className="eyebrow">{format(now, "EEEE, d. MMMM", { locale: getDateLocale() })}</p><h1>{tr("\u00DCbersicht")}</h1></div><div className="dashboard-controls"><button aria-label={tr("Dashboard anpassen")} aria-expanded={customizing} onClick={() => C(!customizing)}><SlidersHorizontal size={20}/></button><Link className="button" aria-label={tr("Neues Training")} to="/training"><Plus size={24}/></Link></div></div>
-    {customizing && <section id="dashboard-widget-options" className="widget-customize" aria-label={tr("Dashboard anpassen")}><h2>{tr("Deine Widgets")}</h2><p>{tr("W\u00E4hle Widgets und Gr\u00F6\u00DFen. Zum Verschieben den Griff ziehen.")}</p>{widgetKinds.filter(key => key !== "nutrition").map(key => <label key={key}><input type="checkbox" checked={enabled.includes(key)} onChange={() => { void toggle(key); }}/>{tr(names[key])}</label>)}<div className="planner-actions"><button aria-label={tr("Wochenplan \u00F6ffnen")} onClick={() => P(true)}>{tr("Wochenplan")}</button><button onClick={() => G(true)}>{tr("Widget-Galerie")}</button><button onClick={() => void saveLayout(defaultLayout())}>{tr("Standard wiederherstellen")}</button><button onClick={() => C(false)}>{tr("Fertig")}</button></div></section>}
+    {customizing && <section id="dashboard-widget-options" className="widget-customize" aria-label={tr("Dashboard anpassen")}><h2>{tr("Deine Widgets")}</h2><p>{tr("W\u00E4hle Widgets und Gr\u00F6\u00DFen. Zum Verschieben den Griff ziehen.")}</p>{widgetKinds.filter(key => key !== "nutrition").map(key => <label key={key}><input type="checkbox" checked={enabled.includes(key)} onChange={() => { void toggle(key); }}/>{tr(names[key])}</label>)}<div className="planner-actions"><button aria-label={tr("Wochenplan \u00F6ffnen")} onClick={() => P(true)}>{tr("Wochenplan")}</button><button onClick={() => G(true)}>+ {tr("Widget-Galerie")}</button><button onClick={() => void saveLayout(defaultLayout())}>{tr("Standard wiederherstellen")}</button><button onClick={() => C(false)}>{tr("Fertig")}</button></div></section>}
     {message && <p role="status">{tr(message)}</p>}
     {!workouts.length && <Onboarding />}
     {sessions && <BottomSheet title={tr("Heutiges Training")} onClose={() => Sessions(false)}>{today.length ? today.map(s => workoutButton(s)) : <p>{tr("Heute ist Erholung geplant.")}</p>}<button onClick={() => { Sessions(false); P(true); }}>{tr("Wochenplan")}</button></BottomSheet>}
@@ -147,9 +147,9 @@ export function Dashboard() {
         change(replace, { kind, size:previewSize });
     else
         void saveLayout([...layout, { id: id(), kind, size: previewSize, hidden: false }]); G(false); R(null); }}>{replace ? tr("Ersetzen") : tr("Hinzuf\u00FCgen")}</button></section>)}</div></BottomSheet>}
-    <div className="dashboard-widget-grid">{layout.filter(w => (!w.hidden || customizing) && w.kind !== 'nutrition').map(w => <div key={w.id} data-widget-id={w.id} className={`widget-cell ${w.size !== 'small' ? 'wide' : ''} size-${w.size} ${customizing ? 'editing' : ''} ${w.hidden ? 'is-hidden' : ''} ${drag === w.id ? 'dragging' : ''}`} onPointerDown={e => { if (!customizing && (e.target as HTMLElement).closest('button,input,textarea,select'))
-            return; if (!customizing)
-            press.current = setTimeout(() => C(true), 650); }} onPointerUp={() => clearTimeout(press.current)} onPointerMove={() => clearTimeout(press.current)} onPointerCancel={() => clearTimeout(press.current)} onClickCapture={e => { if (!customizing && press.current) {
+    <div className="dashboard-widget-grid">{layout.filter(w => (!w.hidden || customizing) && w.kind !== 'nutrition').map(w => <div key={w.id} data-widget-id={w.id} className={`widget-cell ${w.size !== 'small' ? 'wide' : ''} size-${w.size} ${customizing ? 'editing' : ''} ${w.hidden ? 'is-hidden' : ''} ${drag === w.id ? 'dragging' : ''}`} onPointerDown={e => { if (!customizing && (e.target as HTMLElement).closest('input,textarea,select'))
+            return; pressOrigin.current={x:e.clientX,y:e.clientY}; if (!customizing)
+            press.current = setTimeout(() => {C(true);void haptic("medium");}, 650); }} onPointerUp={() => clearTimeout(press.current)} onPointerMove={e => {if(Math.hypot(e.clientX-pressOrigin.current.x,e.clientY-pressOrigin.current.y)>10)clearTimeout(press.current);}} onPointerCancel={() => clearTimeout(press.current)} onClickCapture={e => { if (customizing && !(e.target as HTMLElement).closest(".widget-edit-controls")) {e.preventDefault();e.stopPropagation();} if (!customizing && press.current) {
             clearTimeout(press.current);
         } }} onContextMenu={e => { e.preventDefault(); C(true); }}>
     {customizing && <div className="widget-edit-controls"><button className="widget-drag" aria-label={tr("{0} verschieben", [tr(names[w.kind])])} onPointerDown={e => { if(e.button!==0&&e.button!==undefined)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);moving.current={id:w.id,x:e.clientX,y:e.clientY,started:false}; }} onPointerMove={e => {

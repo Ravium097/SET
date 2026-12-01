@@ -1,0 +1,21 @@
+/* BASE 1.2: preserve existing layout and tokens. */
+body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+:where(button,a,summary,label,h1,h2,h3,svg,.widget,.app-dock) { -webkit-touch-callout:none; }
+input,textarea,[contenteditable="true"],[data-copyable],.copyable { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+html:not([data-glass="classic"]) .app-dock nav a:is([aria-current="page"],.active) { border-radius:14px; background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 92%,white),var(--surface)); box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 2px 6px rgb(0 0 0 / .06); }
+html[data-glass="dark"] .app-dock nav a:is([aria-current="page"],.active) { background:linear-gradient(145deg,#38393c,#202124);color:#fafafa; }
+html[data-glass="light"] .app-dock nav a:is([aria-current="page"],.active) { background:linear-gradient(145deg,#fff,#e4e5e7);color:#171819; }
+html[data-glass="clear"] .app-dock nav a:is([aria-current="page"],.active) { background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(4px); }
+.focus-workout > .finish-workout { display:block; }
+.workout-fields .set > .set-focus { grid-column:1/-1; justify-self:end;min-height:44px;font-size:12px;padding:8px 12px; }
+.focus-workout .workout-fields .set > .track-reps { grid-column:1/-1;width:100%;min-height:44px;font-size:16px;text-align:center;white-space:nowrap; }
+.rep-count { display:block;text-align:center;font-size:72px;font-variant-numeric:tabular-nums; }
+.widget-edit-controls { grid-template-rows:none; }
+@media(prefers-reduced-motion:no-preference) {
+ .widget-cell.editing:not(.dragging) .widget-content { animation:canvas-jiggle .32s ease-in-out infinite alternate; }
+ .app-dock nav a { transition:background .2s,box-shadow .2s,color .2s; }
+}
+@keyframes canvas-jiggle { from {transform:rotate(-.25deg);} to {transform:rotate(.25deg);} }
+
+html[data-glass="system"] .app-dock nav a:is([aria-current="page"],.active) { background:linear-gradient(145deg,#fff,#e4e5e7);color:#171819; }
+@media(prefers-color-scheme:dark) { html[data-glass="system"] .app-dock nav a:is([aria-current="page"],.active) { background:linear-gradient(145deg,#38393c,#202124);color:#fafafa; } }

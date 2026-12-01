@@ -1,9 +1,21 @@
 /* Training-only refinements; the shared dock retains its reserved viewport row. */
 .training-screen { padding-bottom:24px; }
+.training-screen-heading { display:flex;align-items:center;gap:6px;margin:6px 0 16px; }
+.training-screen-heading h1 { flex:1;margin:0;font-size:28px;font-weight:650; }
+.training-screen-heading > button,.training-screen-heading > .context-menu > summary { display:grid;place-items:center;flex:none;width:36px;height:36px;min-width:36px;min-height:36px;margin:0;padding:0;border-radius:11px;background:var(--surface-alt); }
+.training-screen-heading > .context-menu { position:relative;margin:0;padding:0;background:transparent; }
+.training-screen-heading > .context-menu[open] { position:absolute;right:20px;top:calc(12px + env(safe-area-inset-top));z-index:5;width:min(220px,70vw);padding:4px;background:var(--surface); }
+.training-screen-heading > .context-menu[open] > button { width:100%;margin:2px 0;text-align:left;font-size:13px; }
+.training-active-card { display:flex;align-items:center;gap:12px;min-height:60px;margin:0 0 12px;padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(140deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--surface-alt))); }
+.training-active-card > span { display:grid;gap:2px;min-width:0;margin-right:auto; }
+.training-active-card strong { font-size:17px; }
+.training-active-card small { font-size:12px;color:var(--muted); }
+.training-active-card > a { display:grid;place-items:center;min-width:34px;width:34px;min-height:34px;height:34px;padding:0;border-radius:10px;background:var(--ink);color:var(--on-ink); }
 .training-screen button.training-free { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; width:100%; margin:0 0 16px; }
 .training-free > svg { flex:none; }
 .training-free > span { text-align:center; }
 .training-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.training-screen .training-shortcuts { margin:18px 0 0; }
 .training-shortcuts > .widget { align-items:flex-start; text-align:left; gap:16px; min-height:124px; height:100%; font:inherit; }
 .training-screen .training-shortcuts h2 { margin:0 0 6px; }
 .training-shortcuts small { margin:0; }

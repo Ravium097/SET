@@ -32,7 +32,25 @@
     <link rel="apple-touch-icon" href="/icons/base-layers-apple.png" />
     <link rel="icon" href="/icons/base-layers-favicon.png" />
 <title>BASE. · Training & Tagebuch</title>
-  </head>
+  
+<style>
+html:has(#startup-status),
+body:has(#startup-status) {
+  background: #101010 !important;
+}
+#root:has(#startup-status) {
+  background: #101010 !important;
+}
+#root > main:has(#startup-status) {
+  background: #101010 !important;
+  color: #eeeeee !important;
+  visibility: hidden;
+}
+#root > main.startup-recovery {
+  visibility: visible;
+}
+</style>
+</head>
   <body>
     <div id="root"><main style="font:16px -apple-system,sans-serif;color:var(--ink,#f5f5f5);background:var(--bg,var(--startup-bg,#101113));padding:32px;min-height:100vh">
       <h1>BASE.</h1><p id="startup-status" role="status">Deine Trainings werden geladen …</p>
@@ -49,5 +67,14 @@
       }} catch (_) {}
     </script>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+  
+<script>
+setTimeout(function () {
+  var status = document.getElementById("startup-status");
+  if (status) {
+    status.closest("main").classList.add("startup-recovery");
+  }
+}, 8000);
+</script>
+</body>
 </html>

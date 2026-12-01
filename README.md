@@ -1,10 +1,14 @@
 # BASE.
 
+BASE 1.3 – PERFORMANCE: [Features, Tests, Grenzen und Installation](docs/BASE-1.3-PERFORMANCE.md). Live-Training, Plates, Flow mit Undo, Resume und native Schnellzugriffe.
+
+BASE 1.2 – REFINED: [Änderungen, Tests und Installation](docs/BASE-1.2-REFINED.md). Optionales lokales Reps-Tracking im Focus Mode ist experimentell und erfordert Prüfung am iPhone.
+
 iOS-Entwicklung auf dem separaten Branch `ios-native`: [Mac-, Xcode- und iPhone-Anleitung](docs/IOS-NATIVE.md).
 
 Workout-Tracker: Plan. Train. Track. Progress.
 
-Aktueller Bereinigungsstand und Datenerhalt: [Back to Minimal Performance](docs/BASE-MINIMAL-PERFORMANCE.md). Tagebuch, Wassertracker, Scanner, Screenshot-Übernahme und Kamera-Push-up-Zähler sind entfernt; historische Ernährungsdaten bleiben im JSON-Backup erhalten.
+Aktueller Bereinigungsstand und Datenerhalt: [Back to Minimal Performance](docs/BASE-MINIMAL-PERFORMANCE.md). Tagebuch, Wassertracker, Scanner und Screenshot-Übernahme sind entfernt; historische Ernährungsdaten bleiben im JSON-Backup erhalten.
 
 BASE. ist der neue Name von SET. Die bestehende URL, IndexedDB-Datenbank `SET` und lokalen Speicherschlüssel bleiben für den Datenerhalt unverändert. Alte SET-Backups können weiterhin importiert werden. Neue Exporte heißen `BASE-backup-…`. Neuinstallationen verwenden den Namen BASE.; bestehende iOS-Home-Bildschirm-Beschriftungen können den alten Namen behalten.
 

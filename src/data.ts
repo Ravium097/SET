@@ -39,6 +39,7 @@ export const workoutSchema = z.object({
   duration: z.number().nonnegative().nullable(),
   status: z.enum(["active", "completed", "template"]),
   exercises: z.array(itemSchema),
+  resume: z.object({focus:z.boolean(),itemId:z.string().optional(),setId:z.string().optional()}).optional(),
   templateId: z.string().optional(),
   scheduledSlot: z.string().optional(),
   scheduledDate: z.string().optional(),
@@ -171,6 +172,9 @@ export const settingsSchema = z.object({
   nutritionPreferences: nutritionPreferencesSchema.optional(),
   rest: z.number().int().min(1).max(3600),
   auto: z.boolean(),
+  plateKit: z.object({bar:z.number().min(0).max(50).multipleOf(.25),plates:z.array(z.object({weight:z.number().min(.25).max(50).multipleOf(.25),pairs:z.number().int().min(0).max(20)})).max(12)}).optional(),
+  haptics: z.boolean().optional(),
+  navigationGlass: z.enum(["dark", "light", "clear", "classic", "system"]).optional(),
   theme: z
     .enum(["swiss", "midnight", "stone", "forest", "glass", "system"])
     .optional(),

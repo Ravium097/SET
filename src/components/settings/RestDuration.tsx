@@ -1,3 +1,4 @@
+import { haptic } from "../../services/haptics";
 import { tr } from "../../i18n/runtime";
 import { useEffect, useRef, useState } from "react";
 import { germanError } from "../../i18n/de";
@@ -21,6 +22,7 @@ export function RestDuration({ value, onSave, }: {
             !Number.isInteger(seconds) ||
             seconds < 1 ||
             seconds > 3600) {
+            void haptic("error");
             setMessage("Bitte eine ganze Zahl von 1 bis 3600 Sekunden eingeben.");
             return;
         }
@@ -28,12 +30,14 @@ export function RestDuration({ value, onSave, }: {
         setBusy(true);
         try {
             await onSave(seconds);
+            void haptic("selection");
             dirty.current = false;
             setDraft(String(seconds));
             setMessage(`Pausenzeit gespeichert: ${seconds} Sekunden.`);
         }
         catch (e) {
             setMessage(germanError(e));
+            void haptic("error");
         }
         finally {
             saving.current = false;

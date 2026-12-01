@@ -1,3 +1,4 @@
+import { haptic } from "../services/haptics";
 import { tr } from "../i18n/runtime";
 import { readTheme } from "../services/theme";
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -34,9 +35,10 @@ export function ThemeStudio({ settings }: {
     settings: Settings;
 }) {
     const [message,setMessage]=useState("");
-    return <article><h2>{tr("Design")}</h2><label>{tr("Design")}<select aria-label={tr("Design")} value={settings.theme ?? (readTheme() === "dark" ? "midnight" : "swiss")} data-theme-switch onChange={async e => {
+    useEffect(() => { document.documentElement.dataset.glass = settings.navigationGlass ?? "system"; }, [settings.navigationGlass]);
+    return <article><label>{tr("BASE Glass")}<select aria-label="BASE Glass" value={settings.navigationGlass ?? 'system'} onChange={async e => { try { await db.settings.update('settings', {navigationGlass:e.target.value as Settings['navigationGlass']}); void haptic('selection'); } catch {setMessage('Darstellung konnte nicht gespeichert werden.');} }}>{['dark','light','clear','classic','system'].map(v => <option key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</option>)}</select></label><h2>{tr("Design")}</h2><label>{tr("Design")}<select aria-label={tr("Design")} value={settings.theme ?? (readTheme() === "dark" ? "midnight" : "swiss")} data-theme-switch onChange={async e => {
         const theme=e.target.value as Settings['theme'];
-        try {const saved=await db.settings.update('settings',{theme});if(!saved)throw new Error('Missing settings');setMessage('');}
-        catch{setMessage('Darstellung konnte nicht gespeichert werden.');}
+        try {const saved=await db.settings.update('settings',{theme});if(!saved)throw new Error('Missing settings');setMessage('');void haptic('selection');}
+        catch{setMessage('Darstellung konnte nicht gespeichert werden.');void haptic('error');}
     }}>{themes.map(([value, name]) => <option key={value} value={value}>{tr(name)}</option>)}</select></label><p>{tr("Deine Auswahl wird auf diesem Ger\u00E4t gespeichert und ist im Backup enthalten.")}</p>{message&&<p role="alert">{tr(message)}</p>}</article>;
 }

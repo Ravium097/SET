@@ -33,6 +33,6 @@ it('keeps edit, duplicate and delete actions',async()=>{
  open();fireEvent.click(await screen.findByLabelText('Optionen für Push Day'));
  expect(screen.getByRole('link',{name:'Bearbeiten'}).getAttribute('href')).toBe('/workout/push');
  fireEvent.click(screen.getByRole('button',{name:'Duplizieren'}));await screen.findByText('Push Day Kopie');
- vi.spyOn(window,'confirm').mockReturnValue(true);fireEvent.click([...screen.getByText('Push Day').closest('article')!.querySelectorAll('button')].find(button=>button.textContent==='Löschen')!);
+ fireEvent.click([...screen.getByText('Push Day').closest('article')!.querySelectorAll('button')].find(button=>button.textContent==='Löschen')!);fireEvent.click(screen.getByRole('button',{name:'Bestätigen'}));
  await waitFor(async()=>expect(await db.workouts.get('push')).toBeUndefined());
 });

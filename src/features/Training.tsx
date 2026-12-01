@@ -11,6 +11,7 @@ import { ActionMenu } from '../components/ui/ActionMenu';
 import { Onboarding } from '../components/onboarding/Onboarding';
 import { WeeklyPlanner } from './WeeklyPlanner';
 import './training.css';
+import { confirmBase } from '../components/ui/confirmBase';
 export function Training() {
     const libraryCount = useLiveQuery(() => db.exercises.count()) ?? 0;
     const workouts = useLiveQuery(() => db.workouts.toArray()) ?? [];
@@ -31,20 +32,8 @@ export function Training() {
         navigate(`/workout/${workout.id}`);
     }
     return <div className="training-screen">
-    <h1>{tr("Training")}</h1>
-    <button className="primary action training-free" onClick={() => void start().catch(report)}>
-      <Plus aria-hidden="true"/><span>{tr("Freies Training starten")}</span>
-    </button>
-    <div className="training-shortcuts">
-      <button className="widget" disabled={!settings} onClick={() => setPlanner(true)}>
-        <CalendarDays size={22} aria-hidden="true"/>
-        <span><h2>{tr("Trainingsplan")}</h2><small>{tr("Wochen\u00FCbersicht")}</small></span>
-      </button>
-      <Link className="widget" to="/library">
-        <Dumbbell size={22} aria-hidden="true"/>
-        <span><h2>{tr("\u00DCbungsbibliothek")}</h2><small>{libraryCount}{tr(" \u00DCbungen")}</small></span>
-      </Link>
-    </div>
+    <div className="training-screen-heading"><h1>{tr("Training")}</h1><button className="icon-button" aria-label={tr("Freies Training starten")} onClick={() => void start().catch(report)}><Plus aria-hidden="true"/></button><ActionMenu label={tr("Weitere Aktionen")}><button onClick={() => void start().catch(report)}>{tr("Schnellstart")}</button><button onClick={() => void createTemplate().catch(report)}>{tr("Neue Vorlage")}</button></ActionMenu></div>
+    {workouts.filter(workout=>workout.status==='active').map(workout=><article key={workout.id} className="training-active-card"><span><strong>{workout.name}</strong><small>{workout.exercises.length}{tr(" \u00DCbungen")} · {workout.exercises.reduce((total,item)=>total+item.sets.filter(set=>set.completed).length,0)}/{workout.exercises.reduce((total,item)=>total+item.sets.length,0)}{tr(" S\u00E4tze")}</small></span><Link className="button" aria-label={tr("Training fortsetzen")} to={`/workout/${workout.id}`}><Play size={18}/></Link></article>)}
     {!workouts.length && <Onboarding allowDismiss={false}/>}
     <div className="training-section-heading">
       <h2>{tr("Deine Vorlagen")}</h2>
@@ -61,10 +50,20 @@ export function Training() {
         <ActionMenu label={tr("Optionen f\u00FCr {0}", [workout.name])}>
           <Link className="button" to={`/workout/${workout.id}`}>{tr("Bearbeiten")}</Link>
           <button onClick={() => void db.workouts.add({ ...structuredClone(workout), id: id(), name: tr('{0} Kopie',[workout.name]) }).catch(report)}>{tr("Duplizieren")}</button>
-          <button onClick={() => { if (confirm(tr("Vorlage \u201E{0}\u201C l\u00F6schen?", [workout.name])))
+          <button onClick={async () => { if (await confirmBase(tr("Vorlage \u201E{0}\u201C l\u00F6schen?", [workout.name])))
             void db.workouts.delete(workout.id).catch(report); }}>{tr("L\u00F6schen")}</button>
         </ActionMenu>
       </article>)}
+    </div>
+    <div className="training-shortcuts">
+      <button className="widget" disabled={!settings} onClick={() => setPlanner(true)}>
+        <CalendarDays size={22} aria-hidden="true"/>
+        <span><h2>{tr("Trainingsplan")}</h2><small>{tr("Wochen\u00FCbersicht")}</small></span>
+      </button>
+      <Link className="widget" to="/library">
+        <Dumbbell size={22} aria-hidden="true"/>
+        <span><h2>{tr("\u00DCbungsbibliothek")}</h2><small>{libraryCount}{tr(" \u00DCbungen")}</small></span>
+      </Link>
     </div>
     {planner && settings && <WeeklyPlanner settings={settings} workouts={workouts} onClose={() => setPlanner(false)}/>}
   </div>;

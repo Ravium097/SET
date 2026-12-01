@@ -91,55 +91,61 @@ const origin = "http://127.0.0.1:4178";
     await page.getByLabel("Wiederholungen", { exact: true }).blur();
     await page.waitForTimeout(200);
     await page.reload();
+    await page.getByRole("button", {name:"Training fortsetzen",exact:true}).click({timeout:1500}).catch(()=>{});
     assert.equal(
-      await page.getByLabel("Gewicht", { exact: true }).inputValue(),
+      await page.getByLabel("Gewicht", { exact: true }).first().inputValue(),
       "22.5",
     );
     await page.getByRole("link", { name: "Training", exact: true }).click();
     await page.getByRole("button", { name: "QA Template starten", exact: true }).click();
-    await page.getByRole("heading", { name: "Im Training" }).waitFor();
+    await page.getByRole("heading", { name: "Training", exact: true }).waitFor();
     for (const width of [320, 393, 820]) {
       await page.setViewportSize({width,height:852});
       const alignment = await page.locator('.workout-fields').evaluate(root=>{
-        const header=root.querySelector('.setheading'), row=root.querySelector('.set');
-        const heads=[...header.children].map(e=>e.getBoundingClientRect());
-        const fields=[...row.children].map(e=>e.getBoundingClientRect());
-        return heads.every((h,i)=>Math.abs((h.left+h.width/2)-(fields[i].left+fields[i].width/2))<1) && row.getBoundingClientRect().right<=document.querySelector('main').getBoundingClientRect().right-15;
+        const row=root.querySelector('.set'), fields=[...row.querySelectorAll('.numeric input')].map(e=>e.getBoundingClientRect());
+        const bounds=row.getBoundingClientRect(), main=document.querySelector('main').getBoundingClientRect();
+        return fields.length===2 && fields.every(f=>f.width>=35 && f.left>=bounds.left && f.right<=bounds.right) && bounds.right<=main.right-10;
       });
-      assert(alignment, `Set grid alignment at ${width}`);
+      assert(alignment, `Set row dimensions at ${width}`);
     }
     await page.setViewportSize({width:393,height:852});
     await page.locator('.set').first().scrollIntoViewIfNeeded();
 
-    await page.getByRole('button',{name:'Fokusmodus',exact:true}).click();
+    await page.locator('.editor-top-actions .context-menu > summary').click();await page.getByRole('button',{name:'Fokusmodus',exact:true}).click();
+    await page.locator('.focus-workout').waitFor();
     for(const width of [320,393,820]) {
       await page.setViewportSize({width,height:852});
       const fields=await page.locator('.set[data-current="true"] .numeric input').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right}}));
       assert.equal(fields.length,2);
-      assert(fields[0].width>=90 && Math.abs(fields[0].width-fields[1].width)<1 && fields[0].right<fields[1].left,JSON.stringify(fields));
+      assert(fields.every(f=>f.width>=35) && fields[0].right<fields[1].left,JSON.stringify(fields));
       assert(await page.getByRole('button',{name:'Satz abschließen ✓',exact:true}).isVisible());
     }
     await page.setViewportSize({width:393,height:852});
     if(process.env.REVIEW_SCREENSHOT) await page.screenshot({path:process.env.REVIEW_SCREENSHOT});
-    await page.getByRole('button',{name:'← Normale Ansicht',exact:true}).click();
+    await page.getByRole('button',{name:'← Training',exact:true}).click();
+    await page.locator('.editor:not(.focus-workout)').waitFor();
+    await page.getByRole('button',{name:'＋ Satz hinzufügen',exact:true}).click();
+    await page.getByLabel('Gewicht',{exact:true}).first().focus();
     await page.getByRole("button", { name: "Gewicht erhöhen" }).click();
     await page.waitForTimeout(100);
     assert.equal(
-      await page.getByLabel("Gewicht", { exact: true }).inputValue(),
+      await page.getByLabel("Gewicht", { exact: true }).first().inputValue(),
       "25",
     );
-    await page.getByLabel("Satz abgeschlossen").click();
+    await page.getByLabel("Satz abgeschlossen").first().click();
     await page.locator(".timer").waitFor();
     const main = await page.locator("main").boundingBox(),
       dock = await page.locator(".app-dock").boundingBox();
     assert(main.y + main.height <= dock.y + 1, "Timer overlap");
     await page.reload();
+    await page.getByRole("button", {name:"Training fortsetzen",exact:true}).click({timeout:1500}).catch(()=>{});
     assert.equal(
-      await page.getByLabel("Gewicht", { exact: true }).inputValue(),
+      await page.getByLabel("Gewicht", { exact: true }).first().inputValue(),
       "25",
     );
-    assert(await page.getByLabel("Satz abgeschlossen").isChecked());
+    assert(await page.getByLabel("Satz abgeschlossen").first().isChecked());
     await page.getByRole("button", { name: "Training abschließen" }).click();
+    await page.locator('.base-confirm .primary').click();
     await page.waitForURL("**/history");
     await page.getByRole("link", { name: /QA Template/ }).waitFor();
     await page.goto(origin + "/progress/muscles");
@@ -161,6 +167,7 @@ const origin = "http://127.0.0.1:4178";
     assert.equal(finished.exercises[0].sets[0].weight, 25);
     assert.equal(finished.exercises[0].sets[0].reps, 8);
     await page.getByRole("button", { name: "Alle Daten löschen" }).click();
+    await page.locator('.base-confirm .primary').click();
     await page.waitForTimeout(150);
     await page
       .locator("input[type=file]")
@@ -169,6 +176,7 @@ const origin = "http://127.0.0.1:4178";
         mimeType: "application/json",
         buffer: Buffer.from(JSON.stringify(backup)),
       });
+    await page.locator('.base-confirm .primary').click();
     await page.waitForTimeout(200);
     await page.goto(origin + "/history");
     await page.getByRole("link", { name: /QA Template/ }).waitFor();

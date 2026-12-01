@@ -1,3 +1,4 @@
+import { haptic } from '../../services/haptics';
 import { useState } from 'react';
 import { db } from '../../data';
 import { activateLanguage, tr, useLanguage, type Language } from '../../i18n/runtime';
@@ -12,9 +13,11 @@ export function LanguagePicker() {
                     throw new Error('Missing settings');
                 activateLanguage(next);
                 setError(false);
+                void haptic("selection");
             }
             catch {
                 setError(true);
+                void haptic("error");
             }
         }}><option value="de">{tr("Deutsch")}</option><option value="en">{tr("English")}</option></select></label>{error && <p role="alert">{tr('Sprache konnte nicht gespeichert werden.')}</p>}</article>;
 }

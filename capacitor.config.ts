@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   ios: {
     // The existing UI already handles env(safe-area-inset-*).
     contentInset: 'never',
-    backgroundColor: '#101113',
+    backgroundColor: '#101010',
   },
 };
 

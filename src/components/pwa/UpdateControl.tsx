@@ -2,8 +2,9 @@ import { db } from "../../data";
 import { isNativeApp } from "../../services/platform";
 import { hasUnsavedThemeRisk, saveReloadView } from "../../services/themeSync";
 import { tr } from "../../i18n/runtime";
+import { confirmBase } from "../ui/confirmBase";
 import { useEffect, useState } from "react";
-export const RELEASE = "BASE. 3.1 · Refinement";
+export const RELEASE = "BASE. 1.3.2 · NATIVE FEEL";
 let registrationPromise: Promise<ServiceWorkerRegistration> | undefined;
 function registration() {
     return (registrationPromise ??= navigator.serviceWorker
@@ -101,7 +102,7 @@ export function UpdateControl({ compact = false }: {
     }
     async function reload() {
         if (isNativeApp()) return;
-        if (!confirm(tr("BASE. neu laden? Beende zuerst deine aktuelle Eingabe und warte auf \u201EGespeichert\u201C. Gespeicherte Trainings bleiben erhalten.")))
+        if (!await confirmBase(tr("BASE. neu laden? Beende zuerst deine aktuelle Eingabe und warte auf \u201EGespeichert\u201C. Gespeicherte Trainings bleiben erhalten.")))
             return;
         if(await db.workouts.where('status').equals('active').count()){
             setMessage('Training fortsetzen');return;

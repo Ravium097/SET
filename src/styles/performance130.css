@@ -1,0 +1,19 @@
+.weight-with-plates { position:relative;min-width:0; }
+.weight-with-plates > .numeric { width:100%; }
+.weight-with-plates .plates-trigger { position:absolute;right:0;top:-30px;width:32px;min-height:28px;padding:4px; }
+.plate-config { display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:center; }
+.barbell { display:flex;align-items:center;justify-content:center;position:relative;min-height:110px;gap:3px;overflow-x:auto; }
+.barbell i { display:block;background:var(--ink);width:8px;min-width:3px;border-radius:2px;z-index:1; }
+.barbell b { padding:8px;background:var(--surface);z-index:1;white-space:nowrap; }
+.bar-shaft { position:absolute;left:2%;right:2%;height:4px;background:var(--muted); }
+.workout-fields .set { touch-action:pan-y; }
+.workout-fields .set[data-flow="true"] { background:var(--surface-alt); }
+.flow-controls { display:flex;gap:8px;grid-column:1/-1;justify-content:flex-end; }
+.flow-controls button { min-width:44px;min-height:44px; }
+.flow-feedback { display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px; }
+.flow-feedback:empty { display:none; }
+.focus-workout .workout-fields > .flow-feedback { display:flex; }
+.focus-workout .set .weight-with-plates .numeric { display:grid; }
+@media(prefers-reduced-motion:no-preference) { .flow-controls { animation:timer-appear 160ms ease-out; } }
+
+.workout-fields .set > .flow-menu { grid-column:1/-1;justify-self:end;width:44px;min-height:44px;font-size:20px; }
